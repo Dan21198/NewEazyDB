@@ -31,4 +31,15 @@ public static class SqlTypeExtensions
         "STRING" => SqlType.String,
         _ => throw new ArgumentException($"Unknown SQL type '{name}'.", nameof(name)),
     };
+    
+    public static byte ToByte(this SqlType type) => (byte)type;
+
+    public static SqlType FromByte(byte b) => b switch
+    {
+        1 => SqlType.Int,
+        2 => SqlType.Long,
+        3 => SqlType.Bool,
+        4 => SqlType.String,
+        _ => throw new ArgumentException($"Unknown SqlType byte {b}.", nameof(b)),
+    };
 }
