@@ -1,6 +1,8 @@
 ﻿namespace TestEazyDB;
 
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Files;
+using NewEazyDB.Storage.Pages;
 
 public sealed class SlottedPageTests
 {

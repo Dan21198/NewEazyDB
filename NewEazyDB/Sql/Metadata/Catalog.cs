@@ -1,8 +1,9 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Metadata;
 
 using System.Buffers.Binary;
 using System.Text;
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Tables;
 
 /// <summary>
 /// The database catalog: page 0 of the database file. Stores the list of

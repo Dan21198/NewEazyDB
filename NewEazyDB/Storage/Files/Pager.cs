@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Storage;
+﻿namespace NewEazyDB.Storage.Files;
 
 using Microsoft.Win32.SafeHandles;
 

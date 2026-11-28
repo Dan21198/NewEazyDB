@@ -1,5 +1,7 @@
 ﻿using System.Text;
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Files;
+using NewEazyDB.Storage.Tables;
 
 using var pager = new Pager("data.db");
 using var pool = new BufferPool(pager, poolSize: 64);

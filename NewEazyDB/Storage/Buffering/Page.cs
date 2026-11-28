@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Storage;
+﻿namespace NewEazyDB.Storage.Buffering;
 
 /// <summary>
 /// Caller-facing handle to a page pinned in the buffer pool.

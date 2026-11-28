@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Metadata;
 
 /// <summary>
 /// The set of SQL data types supported by NewEazyDB.

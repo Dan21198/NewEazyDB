@@ -1,6 +1,10 @@
 ﻿using System.Buffers.Binary;
 
-namespace NewEazyDB.Storage;
+namespace NewEazyDB.Storage.Tables;
+
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Files;
+using NewEazyDB.Storage.Pages;
 
 /// <summary>
 /// A heap file: an unordered collection of pages holding rows. Rows are

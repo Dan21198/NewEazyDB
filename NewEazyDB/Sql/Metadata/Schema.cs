@@ -1,6 +1,7 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Metadata;
 
-using NewEazyDB.Sql.Codecs;
+using NewEazyDB.Sql.Rows;
+using NewEazyDB.Sql.Rows.Codecs;
 
 /// <summary>
 /// A table schema: an ordered list of named, typed columns.

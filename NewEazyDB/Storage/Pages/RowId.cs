@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Storage;
+﻿namespace NewEazyDB.Storage.Pages;
 
 /// <summary>
 /// Physical row identifier: the page the row lives on and the slot index within it.

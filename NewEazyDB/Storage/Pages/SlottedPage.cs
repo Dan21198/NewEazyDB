@@ -1,6 +1,9 @@
 ﻿using System.Buffers.Binary;
+using NewEazyDB.Storage.Files;
 
-namespace NewEazyDB.Storage;
+namespace NewEazyDB.Storage.Pages;
+
+using NewEazyDB.Storage.Buffering;
 
 /// <summary>
 /// A view over the bytes of a <see cref="Page"/> that provides slot-based row

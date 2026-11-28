@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Rows;
 
 /// <summary>
 /// A typed row: values match the schema's columns by position.

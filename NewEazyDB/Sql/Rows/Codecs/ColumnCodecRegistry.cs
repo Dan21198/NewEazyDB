@@ -1,4 +1,7 @@
-﻿namespace NewEazyDB.Sql.Codecs;
+﻿namespace NewEazyDB.Sql.Rows.Codecs;
+
+using NewEazyDB.Sql.Metadata;
+using NewEazyDB.Sql.Rows;
 
 internal static class ColumnCodecRegistry
 {

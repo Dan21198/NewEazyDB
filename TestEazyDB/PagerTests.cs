@@ -1,6 +1,6 @@
 ﻿namespace TestEazyDB;
 
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Files;
 
 public sealed class PagerTests
 {

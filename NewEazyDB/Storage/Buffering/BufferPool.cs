@@ -1,6 +1,8 @@
 ﻿using System.Collections.Concurrent;
 
-namespace NewEazyDB.Storage;
+﻿namespace NewEazyDB.Storage.Buffering;
+
+using NewEazyDB.Storage.Files;
 
 public sealed class BufferPool : IDisposable
 {

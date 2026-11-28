@@ -1,6 +1,6 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Metadata;
 
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Tables;
 
 /// <summary>
 /// Everything the executor needs to operate on a table: its name, schema,

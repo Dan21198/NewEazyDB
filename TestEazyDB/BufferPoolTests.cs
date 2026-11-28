@@ -1,6 +1,7 @@
 ﻿namespace TestEazyDB;
 
-using NewEazyDB.Storage;
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Files;
 
 public sealed class BufferPoolTests
 {

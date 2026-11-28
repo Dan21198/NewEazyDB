@@ -1,4 +1,7 @@
-﻿namespace NewEazyDB.Storage;
+namespace NewEazyDB.Storage.Tables;
+
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Pages;
 
 /// <summary>
 /// Sequential scan over a TableHeap. Holds one page's read latch at a time,

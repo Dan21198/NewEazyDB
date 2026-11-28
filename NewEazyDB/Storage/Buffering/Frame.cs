@@ -1,4 +1,6 @@
-﻿namespace NewEazyDB.Storage;
+﻿namespace NewEazyDB.Storage.Buffering;
+
+using NewEazyDB.Storage.Files;
 
 internal sealed class Frame
 {

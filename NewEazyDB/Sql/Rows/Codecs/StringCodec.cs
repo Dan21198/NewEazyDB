@@ -1,7 +1,10 @@
 ﻿using System.Buffers.Binary;
 using System.Text;
 
-namespace NewEazyDB.Sql.Codecs;
+namespace NewEazyDB.Sql.Rows.Codecs;
+
+using NewEazyDB.Sql.Metadata;
+using NewEazyDB.Sql.Rows;
 
 internal sealed class StringCodec : IColumnCodec
 {

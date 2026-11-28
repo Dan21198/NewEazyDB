@@ -1,4 +1,6 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Rows;
+
+using NewEazyDB.Sql.Metadata;
 
 /// <summary>
 /// Encodes and decodes a single column value of one specific <see cref="SqlType"/>.

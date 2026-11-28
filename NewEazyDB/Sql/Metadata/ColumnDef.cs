@@ -1,4 +1,4 @@
-﻿namespace NewEazyDB.Sql;
+﻿namespace NewEazyDB.Sql.Metadata;
 
 /// <summary>
 /// A single column in a table schema.

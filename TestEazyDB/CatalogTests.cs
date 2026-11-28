@@ -1,7 +1,11 @@
 ﻿namespace TestEazyDB;
 
-using NewEazyDB.Sql;
-using NewEazyDB.Storage;
+using NewEazyDB.Sql.Metadata;
+using NewEazyDB.Sql.Rows;
+using NewEazyDB.Storage.Buffering;
+using NewEazyDB.Storage.Files;
+using NewEazyDB.Storage.Pages;
+using NewEazyDB.Storage.Tables;
 
 public sealed class CatalogTests
 {

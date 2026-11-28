@@ -1,6 +1,7 @@
 ﻿namespace TestEazyDB;
 
-using NewEazyDB.Sql;
+using NewEazyDB.Sql.Metadata;
+using NewEazyDB.Sql.Rows;
 
 public sealed class SchemaTests
 {
