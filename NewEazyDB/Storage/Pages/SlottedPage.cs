@@ -201,6 +201,56 @@ public sealed class SlottedPage
         // DeletedSlots unchanged — tombstones persist.
     }
 
+    /// <summary>True if a row of `rowLength` bytes (plus its slot entry) can be inserted.</summary>
+public bool CanFit(int rowLength) => FreeSpaceSize >= SlotSize + rowLength;
+
+/// <summary>
+/// Update an existing row in place. If the new row is the same size or smaller,
+/// it overwrites the old row at its current offset (and the freed bytes become
+/// garbage to be reclaimed by Compact). If the new row is larger but fits in
+/// the page's free space, it's written at the top of free space and the old
+/// bytes become garbage. Throws if the row doesn't fit at all.
+/// </summary>
+public void UpdateInPlace(ushort slotId, ReadOnlySpan<byte> newRowData)
+{
+    if (slotId >= SlotCount)
+        throw new ArgumentOutOfRangeException(nameof(slotId));
+    switch (newRowData.Length)
+    {
+        case 0:
+            throw new ArgumentException("Row data must be non-empty.", nameof(newRowData));
+        case > ushort.MaxValue:
+            throw new ArgumentException($"Row too large: {newRowData.Length}.");
+    }
+
+    var (oldOffset, oldLength) = ReadSlot(slotId);
+    if (oldLength == 0)
+        throw new InvalidOperationException($"Slot {slotId} is deleted; cannot update.");
+
+    // Same size or smaller: overwrite in place.
+    if (newRowData.Length <= oldLength)
+    {
+        newRowData.CopyTo(_data.AsSpan(oldOffset, newRowData.Length));
+        WriteU16(HeaderSize + slotId * SlotSize + 2, (ushort)newRowData.Length);
+        return;
+    }
+
+    // Bigger: write at the top of free space.
+    var freeOffset = ReadU16(OffsetFreeSpaceOffset);
+    var freeSize = ReadU16(OffsetFreeSpaceSize);
+    var slotEnd = HeaderSize + SlotCount * SlotSize;
+    var newStart = freeOffset - newRowData.Length;
+    if (newStart < slotEnd)
+        throw new InvalidOperationException(
+            $"Row of {newRowData.Length} bytes does not fit in page {PageId}.");
+
+    newRowData.CopyTo(_data.AsSpan(newStart, newRowData.Length));
+    WriteU16(HeaderSize + slotId * SlotSize, (ushort)newStart);
+    WriteU16(HeaderSize + slotId * SlotSize + 2, (ushort)newRowData.Length);
+    WriteU16(OffsetFreeSpaceOffset, (ushort)newStart);
+    WriteU16(OffsetFreeSpaceSize, (ushort)(freeSize - newRowData.Length));
+}
+
     // ---------- Helpers ----------
 
     private bool IsEmpty()

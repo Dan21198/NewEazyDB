@@ -9,6 +9,9 @@ public enum TokenType
 {
     // Keywords
     Create,
+    Update,
+    Delete,
+    Set,
     Table,
     Insert,
     Into,

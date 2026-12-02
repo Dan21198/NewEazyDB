@@ -15,6 +15,20 @@ public sealed record InsertStatement(
     string TableName,
     IReadOnlyList<Literal> Values) : Statement;
 
+/// <summary>UPDATE table SET col1 = val1, col2 = val2 [WHERE expr]</summary>
+public sealed record UpdateStatement(
+    string TableName,
+    IReadOnlyList<Assignment> Assignments,
+    Expr? Where) : Statement;
+
+/// <summary>A single SET clause: col = literal.</summary>
+public sealed record Assignment(string ColumnName, Literal Value);
+
+/// <summary>DELETE FROM table [WHERE expr]</summary>
+public sealed record DeleteStatement(
+    string TableName,
+    Expr? Where) : Statement;
+
 /// <summary>SELECT * FROM name [WHERE col op value]</summary>
 public sealed record SelectStatement(
     IReadOnlyList<string> Columns,      // empty = *

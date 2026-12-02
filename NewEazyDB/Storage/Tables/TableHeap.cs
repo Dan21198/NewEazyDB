@@ -25,6 +25,7 @@ public sealed class TableHeap
     private readonly BufferPool _pool;
     private readonly int _headerPageId;
     private readonly List<int> _dataPageIds;
+    private readonly HashSet<int> _dataPageSet;
     private int _lastInsertPageId = -1;
 
     /// <summary>Attach to an existing table whose header page is <paramref name="headerPageId"/>.</summary>
@@ -34,6 +35,7 @@ public sealed class TableHeap
         _pool = pool;
         _headerPageId = headerPageId;
         _dataPageIds = ReadHeaderPage();
+        _dataPageSet = [.. _dataPageIds];
     }
 
     /// <summary>Create a new table: allocate a header page, initialize it, return the heap.</summary>
@@ -102,6 +104,7 @@ public sealed class TableHeap
         var slot = slotted.Insert(rowData);
         // page disposed -> not yet dirty-flushed? Disposal marks dirty. Flushed later.
         _dataPageIds.Add(newPageId);
+        _dataPageSet.Add(newPageId);
         _lastInsertPageId = newPageId;
         AppendDataPageIdToHeader(newPageId);
         return new RowId(newPageId, slot);
@@ -132,6 +135,59 @@ public sealed class TableHeap
     // ---------- Scan ----------
 
     public TableHeapIterator Scan() => new(_pool, _dataPageIds.ToArray());
+
+    /// <summary>
+    /// Update the row at <paramref name="rid"/>. If the new row fits in the
+    /// current page (either at the same offset or at the top of free space),
+    /// updates in place and returns the same <paramref name="rid"/>.
+    /// Otherwise, deletes the old row and inserts the new one, returning
+    /// a new RowId. The caller must use the returned RowId for future access.
+    /// </summary>
+    public RowId Update(RowId rid, ReadOnlySpan<byte> newRowData)
+    {
+        if (!_dataPageSet.Contains(rid.PageId))
+            throw new ArgumentException($"Page {rid.PageId} is not a data page of this table.", nameof(rid));
+        if (newRowData.Length == 0)
+            throw new ArgumentException("Row data must be non-empty.", nameof(newRowData));
+
+        // Try in-place update first.
+        {
+            using var page = _pool.FetchPageWrite(rid.PageId);
+            var slotted = new SlottedPage(page);
+            if (rid.SlotId >= slotted.SlotCount)
+                throw new ArgumentException($"Slot {rid.SlotId} out of range.", nameof(rid));
+
+            try
+            {
+                slotted.UpdateInPlace(rid.SlotId, newRowData);
+                return rid;   // RowId unchanged
+            }
+            catch (InvalidOperationException)
+            {
+                // Doesn't fit in the page — fall through to delete+insert.
+            }
+        }
+
+        // Delete + insert. The caller gets a new RowId.
+        Delete(rid);
+        return Insert(newRowData);
+    }
+
+    /// <summary>
+    /// Compact every page in this table, reclaiming garbage bytes left by
+    /// deleted rows and by size-decreasing updates. Does NOT free pages that
+    /// become entirely empty (that's a later feature).
+    /// </summary>
+    public void Compact()
+    {
+        foreach (var pageId in _dataPageIds)
+        {
+            using var page = _pool.FetchPageWrite(pageId);
+            var slotted = new SlottedPage(page);
+            slotted.Compact();
+        }
+    }
+
 
     // ---------- Header page I/O ----------
 

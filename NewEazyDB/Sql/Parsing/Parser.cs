@@ -39,10 +39,12 @@ public sealed class Parser
             TokenType.Create => ParseCreateTable(),
             TokenType.Insert => ParseInsert(),
             TokenType.Select => ParseSelect(),
-            _ => throw Error($"Expected CREATE, INSERT, or SELECT; got {Current.Type}"),
+            TokenType.Update => ParseUpdate(),   // NEW
+            TokenType.Delete => ParseDelete(),   // NEW
+            _ => throw Error($"Expected CREATE, INSERT, SELECT, UPDATE, or DELETE; got {Current.Type}"),
         };
 
-        Match(TokenType.Semicolon);   // optional trailing semicolon
+        Match(TokenType.Semicolon);
         Expect(TokenType.Eof, "end of statement");
         return stmt;
     }
@@ -166,6 +168,46 @@ public sealed class Parser
             where = ParseWhereExpression();
 
         return new SelectStatement(columns, table, where);
+    }
+
+    // ---------- UPDATE ----------
+
+    private UpdateStatement ParseUpdate()
+    {
+        Expect(TokenType.Update, "UPDATE");
+        var table = ExpectIdentifier("table name");
+        Expect(TokenType.Set, "SET");
+
+        var assignments = new List<Assignment>();
+        while (true)
+        {
+            var col = ExpectIdentifier("column name");
+            Expect(TokenType.Eq, "=");
+            var val = ParseLiteral();
+            assignments.Add(new Assignment(col, val));
+            if (!Match(TokenType.Comma)) break;
+        }
+
+        Expr? where = null;
+        if (Match(TokenType.Where))
+            where = ParseWhereExpression();
+
+        return new UpdateStatement(table, assignments, where);
+    }
+
+// ---------- DELETE ----------
+
+    private DeleteStatement ParseDelete()
+    {
+        Expect(TokenType.Delete, "DELETE");
+        Expect(TokenType.From, "FROM");
+        var table = ExpectIdentifier("table name");
+
+        Expr? where = null;
+        if (Match(TokenType.Where))
+            where = ParseWhereExpression();
+
+        return new DeleteStatement(table, where);
     }
 
     private Expr ParseWhereExpression()

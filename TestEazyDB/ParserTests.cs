@@ -178,4 +178,157 @@ public sealed class ParserTests
     {
         Assert.Throws<SqlParseException>(() => Parse("SELECT * FROM users WHERE"));
     }
+
+    // ---------- UPDATE ----------
+
+[Test]
+public void Update_SingleAssignment_NoWhere()
+{
+    var stmt = Parse("UPDATE users SET name = 'bob'") as UpdateStatement;
+    Assert.That(stmt, Is.Not.Null);
+    Assert.That(stmt!.TableName, Is.EqualTo("users"));
+    Assert.That(stmt.Assignments.Count, Is.EqualTo(1));
+    Assert.That(stmt.Assignments[0].ColumnName, Is.EqualTo("name"));
+    Assert.That(stmt.Assignments[0].Value.Value, Is.EqualTo("bob"));
+    Assert.That(stmt.Where, Is.Null);
+}
+
+[Test]
+public void Update_MultipleAssignments()
+{
+    var stmt = Parse("UPDATE users SET name = 'bob', active = false") as UpdateStatement;
+    Assert.That(stmt!.Assignments.Count, Is.EqualTo(2));
+    Assert.That(stmt.Assignments[0].ColumnName, Is.EqualTo("name"));
+    Assert.That(stmt.Assignments[1].ColumnName, Is.EqualTo("active"));
+    Assert.That(stmt.Assignments[1].Value.Value, Is.EqualTo(false));
+}
+
+[Test]
+public void Update_WithWhere()
+{
+    var stmt = Parse("UPDATE users SET active = true WHERE id = 1") as UpdateStatement;
+    Assert.That(stmt!.Where, Is.InstanceOf<BinaryExpr>());
+    var expr = (BinaryExpr)stmt.Where!;
+    Assert.That(expr.Op, Is.EqualTo(ComparisonOp.Eq));
+}
+
+[Test]
+public void Update_MultipleAssignments_WithWhere()
+{
+    var stmt = Parse("UPDATE users SET name = 'bob', active = false WHERE id = 1") as UpdateStatement;
+    Assert.That(stmt!.Assignments.Count, Is.EqualTo(2));
+    Assert.That(stmt.Where, Is.InstanceOf<BinaryExpr>());
+}
+
+[Test]
+public void Update_AssignmentToInt()
+{
+    var stmt = Parse("UPDATE users SET id = 42") as UpdateStatement;
+    Assert.That(stmt!.Assignments[0].Value.Value, Is.EqualTo(42));
+    Assert.That(stmt.Assignments[0].Value.Value, Is.TypeOf<int>());
+}
+
+[Test]
+public void Update_MissingSet_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("UPDATE users name = 'bob'"));
+}
+
+[Test]
+public void Update_MissingValue_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("UPDATE users SET name ="));
+}
+
+[Test]
+public void Update_MissingColumn_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("UPDATE users SET = 'bob'"));
+}
+
+[Test]
+public void Update_TrailingComma_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("UPDATE users SET name = 'bob',"));
+}
+
+[Test]
+public void Update_WithSemicolon_Allowed()
+{
+    var stmt = Parse("UPDATE users SET name = 'bob';") as UpdateStatement;
+    Assert.That(stmt, Is.Not.Null);
+}
+
+// ---------- DELETE ----------
+
+[Test]
+public void Delete_WithWhere()
+{
+    var stmt = Parse("DELETE FROM users WHERE id = 1") as DeleteStatement;
+    Assert.That(stmt, Is.Not.Null);
+    Assert.That(stmt!.TableName, Is.EqualTo("users"));
+    Assert.That(stmt.Where, Is.InstanceOf<BinaryExpr>());
+}
+
+[Test]
+public void Delete_WithWhere_Complex()
+{
+    var stmt = Parse("DELETE FROM users WHERE name = 'alice'") as DeleteStatement;
+    var expr = (BinaryExpr)stmt!.Where!;
+    Assert.That(((ColumnRef)expr.Left).Name, Is.EqualTo("name"));
+    Assert.That(((Literal)expr.Right).Value, Is.EqualTo("alice"));
+}
+
+[Test]
+public void Delete_NoWhere()
+{
+    var stmt = Parse("DELETE FROM users") as DeleteStatement;
+    Assert.That(stmt!.TableName, Is.EqualTo("users"));
+    Assert.That(stmt.Where, Is.Null);
+}
+
+[Test]
+public void Delete_MissingFrom_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("DELETE users WHERE id = 1"));
+}
+
+[Test]
+public void Delete_MissingTable_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("DELETE FROM WHERE id = 1"));
+}
+
+[Test]
+public void Delete_TrailingGarbage_Throws()
+{
+    Assert.Throws<SqlParseException>(() => Parse("DELETE FROM users extra"));
+}
+
+[Test]
+public void Delete_WithSemicolon_Allowed()
+{
+    var stmt = Parse("DELETE FROM users WHERE id = 1;") as DeleteStatement;
+    Assert.That(stmt, Is.Not.Null);
+}
+
+// ---------- Lexer additions ----------
+
+[Test]
+public void NewKeywords_Recognized()
+{
+    var tokens = new Lexer("UPDATE DELETE SET").Tokenize();
+    Assert.That(tokens[0].Type, Is.EqualTo(TokenType.Update));
+    Assert.That(tokens[1].Type, Is.EqualTo(TokenType.Delete));
+    Assert.That(tokens[2].Type, Is.EqualTo(TokenType.Set));
+}
+
+[Test]
+public void NewKeywords_CaseInsensitive()
+{
+    var tokens = new Lexer("update Delete set").Tokenize();
+    Assert.That(tokens[0].Type, Is.EqualTo(TokenType.Update));
+    Assert.That(tokens[1].Type, Is.EqualTo(TokenType.Delete));
+    Assert.That(tokens[2].Type, Is.EqualTo(TokenType.Set));
+}
 }
